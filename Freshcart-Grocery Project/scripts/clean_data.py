@@ -5,29 +5,33 @@ base_dir = next(Path(".").glob("*resh*rocer*")) / "data"
 clean_dir = base_dir / "cleaned"
 clean_dir.mkdir(exist_ok=True)
 
-sales = pd.read_csv(base_dir / "da_sales_transactions.csv")
-products = pd.read_csv(base_dir / "da_product_catalogue.csv")
-customers = pd.read_csv(base_dir / "da_customer_profiles.csv")
+cities = pd.read_csv(base_dir / "p200_cities.csv")
+skus = pd.read_csv(base_dir / "p200_skus.csv")
+orders = pd.read_csv(base_dir / "p200_orders.csv")
+events = pd.read_csv(base_dir / "p200_cart_events.csv")
 
-# 1. Fix date data types (from str to datetime)
-sales["Date"] = pd.to_datetime(sales["Date"])
-customers["First_Purchase_Date"] = pd.to_datetime(customers["First_Purchase_Date"])
-customers["Last_Purchase_Date"] = pd.to_datetime(customers["Last_Purchase_Date"])
+# 1. Convert date columns from text to datetime
+orders["order_date"] = pd.to_datetime(orders["order_date"])
+events["event_date"] = pd.to_datetime(events["event_date"])
 
-# 2. Trim whitespace on text columns & remove any exact duplicates
-for df in (sales, products, customers):
+# 2. Impute expected nulls in abandon_reason where purchased == 1
+events["abandon_reason"] = events["abandon_reason"].fillna("Purchased")
+
+# 3. Trim extra spaces on text columns & verify no duplicates
+for df in (cities, skus, orders, events):
     for col in df.select_dtypes(include="object").columns:
         df[col] = df[col].str.strip()
     df.drop_duplicates(inplace=True)
 
-# 3. Add calculated Net_Revenue column on sales for Week 2 analysis
-sales["Net_Revenue"] = (sales["Units"] * sales["Unit_Price"] * (1 - sales["Discount_Pct"] / 100)).round(2)
+# 4. Add helpful Week 2 columns on orders (delivery delay & late flag)
+orders["delivery_delay_min"] = orders["delivery_minutes"] - orders["promised_minutes"]
+orders["is_late"] = (orders["delivery_minutes"] > orders["promised_minutes"]).astype(int)
 
-sales.to_csv(clean_dir / "da_sales_transactions_clean.csv", index=False)
-products.to_csv(clean_dir / "da_product_catalogue_clean.csv", index=False)
-customers.to_csv(clean_dir / "da_customer_profiles_clean.csv", index=False)
+cities.to_csv(clean_dir / "p200_cities_clean.csv", index=False)
+skus.to_csv(clean_dir / "p200_skus_clean.csv", index=False)
+orders.to_csv(clean_dir / "p200_orders_clean.csv", index=False)
+events.to_csv(clean_dir / "p200_cart_events_clean.csv", index=False)
 
-print("Cleaned files saved to:", clean_dir)
-print("Sales Date dtype after cleaning:", sales["Date"].dtype)
-print("Customer First_Purchase_Date dtype:", customers["First_Purchase_Date"].dtype)
-print("Customer Last_Purchase_Date dtype:", customers["Last_Purchase_Date"].dtype)
+print("Cleaned p200 files saved to:", clean_dir)
+print("Remaining nulls in events:", events.isnull().sum().sum())
+print("Late deliveries (>45 min):", orders["is_late"].sum(), "out of", len(orders))
