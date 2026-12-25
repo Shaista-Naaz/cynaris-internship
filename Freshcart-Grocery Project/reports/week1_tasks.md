@@ -13,13 +13,13 @@
 ### 1. `p200_orders.csv` (14,000 rows, 9 columns)
 
 - **Columns:** `order_id`, `order_date`, `order_hour`, `city`, `customer_id`, `promised_minutes`, `delivery_minutes`, `order_value_inr`, `delivery_rating`
-- **What I found:** No blank cells and no duplicate rows. `order_date` was saved as text instead of a date, and `delivery_minutes` goes up to 240 minutes (even though promised time is 45 minutes).
+- **What I found:** No blank cells and no duplicate rows. `order_date` was saved as text instead of a date, and `delivery_minutes` goes up to 240 minutes (even though promised time is 45 minutes). These unusually late deliveries need further investigation to identify delivery performance issues.
 - **Where I will use it:** Main 4 KPIs, city filter, weekly trend chart, peak ordering hours (`order_hour`), and late delivery checks.
 
 ### 2. `p200_cart_events.csv` (30,000 rows, 7 columns)
 
 - **Columns:** `event_id`, `event_date`, `city`, `sku_id`, `added_to_cart`, `purchased`, `abandon_reason`
-- **What I found:** No duplicate rows. `abandon_reason` has 21,408 blank cells (71.36%), which only happen when `purchased = 1` (completed orders).
+- **What I found:** No duplicate rows. `abandon_reason` has 21,408 blank cells (71.36%), which only happen when `purchased = 1` (completed orders). These blank values are expected when an order is purchased, so they should not automatically be treated as errors.
 - **Where I will use it:** Finding top abandoned items (`sku_id`, `purchased`), cart abandonment KPI, and suggestions to reduce cart drops.
 
 ### 3. `p200_skus.csv` (120 rows, 4 columns)
