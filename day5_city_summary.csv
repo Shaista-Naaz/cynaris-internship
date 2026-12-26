@@ -1,0 +1,5 @@
+city,total_orders,total_revenue_inr,avg_order_value,avg_delivery_min,avg_rating
+Bengaluru,3558,2101212,590.56,52.15,3.24
+Chennai,3470,2038305,587.41,44.59,3.63
+Hyderabad,3494,2064881,590.98,44.02,3.63
+Pune,3478,2018906,580.48,43.95,3.67
